@@ -74,6 +74,17 @@ export function TileDefinitionFields({ tile, onChange, onCommit, imageInputRef: 
     if (commit) onCommit(next);
   };
 
+  // Value of each size field when it got focus, restored if it is left empty or below its min.
+  const focusValues = useRef({});
+  const rememberValue = (key) => {
+    focusValues.current[key] = tile[key];
+  };
+  const commitSize = (key, input) => {
+    const value = Number(input.value);
+    const valid = input.value.trim() !== '' && Number.isFinite(value) && value >= Number(input.min);
+    set(key, valid ? value : focusValues.current[key] ?? tile[key], true);
+  };
+
   async function onImagePicked(e) {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -143,8 +154,9 @@ export function TileDefinitionFields({ tile, onChange, onCommit, imageInputRef: 
           min="0.1"
           step="0.1"
           value=${tile.widthCm}
+          onFocus=${() => rememberValue('widthCm')}
           onInput=${(e) => set('widthCm', Number(e.target.value))}
-          onBlur=${(e) => set('widthCm', Number(e.target.value), true)}
+          onBlur=${(e) => commitSize('widthCm', e.target)}
         />
       </div>
       <div class="field">
@@ -154,8 +166,9 @@ export function TileDefinitionFields({ tile, onChange, onCommit, imageInputRef: 
           min="0.1"
           step="0.1"
           value=${tile.lengthCm}
+          onFocus=${() => rememberValue('lengthCm')}
           onInput=${(e) => set('lengthCm', Number(e.target.value))}
-          onBlur=${(e) => set('lengthCm', Number(e.target.value), true)}
+          onBlur=${(e) => commitSize('lengthCm', e.target)}
         />
       </div>
       <div class="field">
@@ -165,8 +178,9 @@ export function TileDefinitionFields({ tile, onChange, onCommit, imageInputRef: 
           min="0"
           step="0.1"
           value=${tile.spacingCm}
+          onFocus=${() => rememberValue('spacingCm')}
           onInput=${(e) => set('spacingCm', Number(e.target.value))}
-          onBlur=${(e) => set('spacingCm', Number(e.target.value), true)}
+          onBlur=${(e) => commitSize('spacingCm', e.target)}
         />
       </div>
     </div>

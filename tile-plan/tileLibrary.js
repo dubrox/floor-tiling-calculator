@@ -22,14 +22,18 @@ export function normalizeTileDefinition(raw) {
     typeof raw.imageDataUrl === 'string' && raw.imageDataUrl.startsWith('data:image/')
       ? raw.imageDataUrl
       : null;
+  // Zero or negative sizes would make the tiling preview generate a huge number of tiles.
+  const widthCm = Number(raw.widthCm);
+  const lengthCm = Number(raw.lengthCm);
+  const spacingCm = Number(raw.spacingCm);
   return {
     id: String(raw.id || crypto.randomUUID()),
     name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : base.name,
     color: typeof raw.color === 'string' && raw.color ? raw.color : base.color,
     imageDataUrl,
-    widthCm: Number.isFinite(Number(raw.widthCm)) ? Number(raw.widthCm) : base.widthCm,
-    lengthCm: Number.isFinite(Number(raw.lengthCm)) ? Number(raw.lengthCm) : base.lengthCm,
-    spacingCm: Number.isFinite(Number(raw.spacingCm)) ? Number(raw.spacingCm) : base.spacingCm,
+    widthCm: Number.isFinite(widthCm) && widthCm > 0 ? widthCm : base.widthCm,
+    lengthCm: Number.isFinite(lengthCm) && lengthCm > 0 ? lengthCm : base.lengthCm,
+    spacingCm: Number.isFinite(spacingCm) && spacingCm >= 0 ? spacingCm : base.spacingCm,
   };
 }
 
